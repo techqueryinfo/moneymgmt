@@ -28,6 +28,7 @@ def health(db: Session = Depends(get_db)):
 
 
 # Routers (registered as modules are implemented)
+from app.modules.accounts.router import router as accounts_router  # noqa: E402
 from app.modules.auth.router import router as auth_router  # noqa: E402
 from app.modules.categories.router import router as categories_router  # noqa: E402
 from app.modules.family.router import router as family_router  # noqa: E402
@@ -39,3 +40,4 @@ app.include_router(users_router)
 app.include_router(workspaces_router)
 app.include_router(categories_router)
 app.include_router(family_router)
+app.include_router(accounts_router)
