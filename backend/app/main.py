@@ -1,0 +1,37 @@
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.database import get_db
+
+app = FastAPI(title="Family Money Manager API", version="0.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        db_ok = False
+    return {"status": "ok", "database": db_ok}
+
+
+# Routers (registered as modules are implemented)
+from app.modules.auth.router import router as auth_router  # noqa: E402
+from app.modules.users.router import router as users_router  # noqa: E402
+from app.modules.workspaces.router import router as workspaces_router  # noqa: E402
+
+app.include_router(auth_router)
+app.include_router(users_router)
+app.include_router(workspaces_router)
