@@ -20,9 +20,18 @@ def register_user(db: Session, email: str, password: str, full_name: str) -> Use
     db.add(ws)
     db.flush()
 
-    db.add(
-        WorkspaceMember(workspace_id=ws.id, user_id=user.id, role="owner", member_relation="self")
+    member = WorkspaceMember(
+        workspace_id=ws.id, user_id=user.id, role="owner", member_relation="self"
     )
+    db.add(member)
+    db.flush()
+
+    from app.modules.categories.service import seed_default_categories
+    from app.modules.family.service import create_self_member
+
+    seed_default_categories(db, ws.id)
+    create_self_member(db, ws.id, user, member)
+
     db.commit()
     db.refresh(user)
     return user
