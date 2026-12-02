@@ -56,3 +56,31 @@ def record_balance(
     db.commit()
     db.refresh(snap)
     return snap
+
+
+def apply_balance_delta(
+    db: Session,
+    account: Account,
+    delta: Decimal,
+    effective_date: date,
+    source: str,
+    note: str | None = None,
+    ref_type: str | None = None,
+    ref_id=None,
+) -> AccountBalanceSnapshot:
+    """Adjust an account's balance by delta and record a snapshot. Flush-only;
+    the caller commits so multi-row money operations stay atomic."""
+    account.current_balance = account.current_balance + delta
+    snap = AccountBalanceSnapshot(
+        workspace_id=account.workspace_id,
+        account_id=account.id,
+        balance=account.current_balance,
+        effective_date=effective_date,
+        source=source,
+        note=note,
+        ref_type=ref_type,
+        ref_id=ref_id,
+    )
+    db.add(snap)
+    db.flush()
+    return snap
