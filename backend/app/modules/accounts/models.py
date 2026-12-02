@@ -53,8 +53,10 @@ class AccountBalanceSnapshot(Base):
     )
     balance: Mapped[Decimal] = mapped_column(Numeric(18, 2), nullable=False)
     effective_date: Mapped[date] = mapped_column(Date, nullable=False)
-    source: Mapped[str] = mapped_column(String(16), default="manual", nullable=False)  # manual|adjustment
+    source: Mapped[str] = mapped_column(String(16), default="manual", nullable=False)  # manual|adjustment|income|expense|transfer|reversal
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ref_type: Mapped[str | None] = mapped_column(String(16), nullable=True)  # income|expense|transfer
+    ref_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     # Python-side default so each snapshot gets a distinct insert-time timestamp
     # (server now() returns the transaction time, which ties rows written together).
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
