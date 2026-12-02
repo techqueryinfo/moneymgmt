@@ -32,7 +32,7 @@ echo "==> Running migrations"
 alembic upgrade head
 
 # 3. Start backend in background
-echo "==> Starting backend on http://localhost:8000"
+echo "==> Starting backend on http://192.168.1.145:8000"
 uvicorn app.main:app --reload --port 8000 &
 BACKEND_PID=$!
 
@@ -42,7 +42,7 @@ cd "$ROOT/frontend"
 if [ ! -d "node_modules" ]; then
   npm install
 fi
-echo "==> Starting frontend on http://localhost:3000"
+echo "==> Starting frontend on http://192.168.1.145:3000"
 npm run dev &
 FRONTEND_PID=$!
 
