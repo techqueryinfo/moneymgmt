@@ -7,6 +7,8 @@ from app.modules.expenses.models import Expense, ExpenseAllocation  # noqa: F401
 from app.modules.family.models import FamilyMember  # noqa: F401
 from app.modules.income.models import IncomeSource, IncomeTransaction  # noqa: F401
 from app.modules.transfers.models import Transfer  # noqa: F401
+from app.modules.loans.models import Loan, LoanRateChange, LoanPayment, LoanPrepayment, LoanBalanceOverride  # noqa: F401
+from app.modules.insurance.models import InsurancePolicy, PolicyPayment  # noqa: F401
 from app.modules.users.models import User  # noqa: F401
 from app.modules.workspaces.models import (  # noqa: F401
     Workspace,

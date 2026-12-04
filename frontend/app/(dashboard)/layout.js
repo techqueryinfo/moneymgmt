@@ -1,31 +1,33 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
+import Link from "next/link";
 import { useMe, useLogout } from "@/hooks/use-auth";
 
 const NAV = [
-  "Dashboard",
-  "Income",
-  "Expenses",
-  "Budgets",
-  "Accounts",
-  "Transfers",
-  "Loans & EMI",
-  "Insurance & LIC",
-  "Investments",
-  "Mutual Funds & SIP",
-  "Savings Goals",
-  "Net Worth",
-  "Calendar & Reminders",
-  "Reports",
-  "Documents",
-  "Family Members",
-  "Settings",
+  { label: "Dashboard", path: "/dashboard" },
+  { label: "Income", path: "/income" },
+  { label: "Expenses", path: "/expenses" },
+  { label: "Budgets", path: "/budgets" },
+  { label: "Accounts", path: "/accounts" },
+  { label: "Transfers", path: "/transfers" },
+  { label: "Loans & EMI", path: "/loans" },
+  { label: "Insurance & LIC", path: "/insurance" },
+  { label: "Investments", path: null },
+  { label: "Mutual Funds & SIP", path: null },
+  { label: "Savings Goals", path: null },
+  { label: "Net Worth", path: null },
+  { label: "Calendar & Reminders", path: null },
+  { label: "Reports", path: "/reports" },
+  { label: "Documents", path: null },
+  { label: "Family Members", path: "/family" },
+  { label: "Settings", path: "/settings/categories" },
 ];
 
 export default function DashboardLayout({ children }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { data: me, isError, isLoading } = useMe();
   const logout = useLogout();
 
@@ -41,14 +43,25 @@ export default function DashboardLayout({ children }) {
       <aside className="hidden w-60 flex-col border-r bg-white p-4 md:flex">
         <h2 className="mb-4 font-semibold">Family Money Manager</h2>
         <nav className="flex flex-col gap-1 text-sm">
-          {NAV.map((item) => (
-            <span
-              key={item}
-              className="rounded px-2 py-1 text-neutral-700 hover:bg-neutral-100"
-            >
-              {item}
-            </span>
-          ))}
+          {NAV.map(({ label, path }) =>
+            path ? (
+              <Link
+                key={label}
+                href={path}
+                className={`rounded px-2 py-1 hover:bg-neutral-100 ${
+                  pathname === path || pathname.startsWith(path + "/")
+                    ? "bg-neutral-100 font-semibold text-neutral-900"
+                    : "text-neutral-700"
+                }`}
+              >
+                {label}
+              </Link>
+            ) : (
+              <span key={label} className="rounded px-2 py-1 text-neutral-400 cursor-not-allowed">
+                {label}
+              </span>
+            )
+          )}
         </nav>
       </aside>
       <div className="flex flex-1 flex-col">

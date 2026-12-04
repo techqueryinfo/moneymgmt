@@ -41,6 +41,8 @@ from app.modules.reports.router import router as reports_router  # noqa: E402
 from app.modules.transfers.router import router as transfers_router  # noqa: E402
 from app.modules.users.router import router as users_router  # noqa: E402
 from app.modules.workspaces.router import router as workspaces_router  # noqa: E402
+from app.modules.loans.router import router as loans_router  # noqa: E402
+from app.modules.insurance.router import router as insurance_router  # noqa: E402
 
 app.include_router(auth_router)
 app.include_router(users_router)
@@ -55,3 +57,5 @@ app.include_router(transfers_router)
 app.include_router(budgets_router)
 app.include_router(reports_router)
 app.include_router(dashboard_router)
+app.include_router(loans_router)
+app.include_router(insurance_router)
