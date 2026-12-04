@@ -1,6 +1,7 @@
 # Aggregates all SQLAlchemy models so Base.metadata is fully populated.
 from app.modules.accounts.models import Account, AccountBalanceSnapshot  # noqa: F401
 from app.modules.audit.models import AuditLog  # noqa: F401
+from app.modules.budgets.models import Budget, BudgetCategory  # noqa: F401
 from app.modules.categories.models import ExpenseCategory  # noqa: F401
 from app.modules.expenses.models import Expense, ExpenseAllocation  # noqa: F401
 from app.modules.family.models import FamilyMember  # noqa: F401
