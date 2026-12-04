@@ -10,5 +10,6 @@ passlib[bcrypt]==1.7.4
 bcrypt==4.2.1
 python-jose[cryptography]==3.3.0
 python-multipart==0.0.17
+python-dateutil==2.9.0
 pytest==8.3.4
 httpx==0.28.1

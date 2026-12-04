@@ -18,7 +18,7 @@ const NAV = [
   { label: "Mutual Funds & SIP", path: "/mutual-funds" },
   { label: "Savings Goals", path: "/savings-goals" },
   { label: "Net Worth", path: "/net-worth" },
-  { label: "Calendar & Reminders", path: null },
+  { label: "Calendar & Reminders", path: "/calendar" },
   { label: "Reports", path: "/reports" },
   { label: "Documents", path: null },
   { label: "Family Members", path: "/family" },
