@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import Link from "next/link";
 import DataTable from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
+import ExportButton from "@/components/common/ExportButton";
 import Money from "@/components/common/Money";
 import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -73,6 +74,7 @@ export default function LoansPage() {
         title="Loans & EMI"
         action={
           <div className="flex items-center gap-3">
+            <ExportButton url={`/api/v1/workspaces/${workspaceId}/export/loan-payments`} filename="loan-payments.csv" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}

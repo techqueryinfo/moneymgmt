@@ -7,6 +7,7 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 import DataTable from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
 import Money from "@/components/common/Money";
+import ExportButton from "@/components/common/ExportButton";
 import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import { INCOME_TYPES, incomeSchema } from "@/features/income/schemas";
@@ -74,9 +75,12 @@ export default function IncomePage() {
       <PageHeader
         title="Income"
         action={
-          <button onClick={() => setShowForm((s) => !s)} className="rounded bg-neutral-900 px-4 py-2 text-sm text-white">
-            {showForm ? "Close" : "Add income"}
-          </button>
+          <div className="flex gap-2">
+            <ExportButton url={`/api/v1/workspaces/${workspaceId}/export/income`} filename="income.csv" />
+            <button onClick={() => setShowForm((s) => !s)} className="rounded bg-neutral-900 px-4 py-2 text-sm text-white">
+              {showForm ? "Close" : "Add income"}
+            </button>
+          </div>
         }
       />
 

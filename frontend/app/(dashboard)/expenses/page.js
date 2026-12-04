@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import DataTable from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
+import ExportButton from "@/components/common/ExportButton";
 import Money from "@/components/common/Money";
 import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -93,9 +94,12 @@ export default function ExpensesPage() {
       <PageHeader
         title="Expenses"
         action={
-          <button onClick={() => setShowForm((s) => !s)} className="rounded bg-neutral-900 px-4 py-2 text-sm text-white">
-            {showForm ? "Close" : "Add expense"}
-          </button>
+          <div className="flex gap-2">
+            <ExportButton url={`/api/v1/workspaces/${workspaceId}/export/expenses`} filename="expenses.csv" />
+            <button onClick={() => setShowForm((s) => !s)} className="rounded bg-neutral-900 px-4 py-2 text-sm text-white">
+              {showForm ? "Close" : "Add expense"}
+            </button>
+          </div>
         }
       />
 
