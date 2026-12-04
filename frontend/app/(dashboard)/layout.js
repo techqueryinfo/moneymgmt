@@ -10,6 +10,7 @@ const NAV = [
   "Expenses",
   "Budgets",
   "Accounts",
+  "Transfers",
   "Loans & EMI",
   "Insurance & LIC",
   "Investments",

@@ -31,7 +31,11 @@ def health(db: Session = Depends(get_db)):
 from app.modules.accounts.router import router as accounts_router  # noqa: E402
 from app.modules.auth.router import router as auth_router  # noqa: E402
 from app.modules.categories.router import router as categories_router  # noqa: E402
+from app.modules.expenses.router import router as expenses_router  # noqa: E402
 from app.modules.family.router import router as family_router  # noqa: E402
+from app.modules.income.router import router as income_router  # noqa: E402
+from app.modules.income.router import sources_router as income_sources_router  # noqa: E402
+from app.modules.transfers.router import router as transfers_router  # noqa: E402
 from app.modules.users.router import router as users_router  # noqa: E402
 from app.modules.workspaces.router import router as workspaces_router  # noqa: E402
 
@@ -41,3 +45,7 @@ app.include_router(workspaces_router)
 app.include_router(categories_router)
 app.include_router(family_router)
 app.include_router(accounts_router)
+app.include_router(income_router)
+app.include_router(income_sources_router)
+app.include_router(expenses_router)
+app.include_router(transfers_router)

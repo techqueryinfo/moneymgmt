@@ -26,9 +26,12 @@ def list_snapshots(db: Session, account_id: uuid.UUID):
         db.execute(
             select(AccountBalanceSnapshot)
             .where(AccountBalanceSnapshot.account_id == account_id)
+            # Order by recording time (created_at) first: the most recently
+            # recorded snapshot is the one current_balance reflects, regardless
+            # of its effective_date. effective_date is a secondary tiebreak.
             .order_by(
-                AccountBalanceSnapshot.effective_date.desc(),
                 AccountBalanceSnapshot.created_at.desc(),
+                AccountBalanceSnapshot.effective_date.desc(),
             )
         )
         .scalars()
