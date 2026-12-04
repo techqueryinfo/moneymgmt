@@ -90,7 +90,7 @@ on a fresh system (Ubuntu 22.04 / 24.04 recommended).
     After restore, you can log in immediately with:
 
       Demo user  : vinod.sharma@example.com  / Password@123
-      Admin user : admin@moneymgmt.local     / Admin@1234
+      Admin user : admin@moneymgmt.com     / Admin@1234
 
   2.4 — Verify the restore
   -------------------------
@@ -202,7 +202,7 @@ on a fresh system (Ubuntu 22.04 / 24.04 recommended).
   2. Log in with: vinod.sharma@example.com / Password@123
      You should see the Sharma Family dashboard with 6 months of demo data.
   3. To access the Admin Panel:
-     Log in with: admin@moneymgmt.local / Admin@1234
+     Log in with: admin@moneymgmt.com / Admin@1234
      Click "Admin Panel" in the left sidebar (or go to /admin)
 
 
@@ -216,7 +216,7 @@ on a fresh system (Ubuntu 22.04 / 24.04 recommended).
     source .venv/bin/activate
     python create_admin.py
 
-  This creates: admin@moneymgmt.local / Admin@1234
+  This creates: admin@moneymgmt.com / Admin@1234
 
   To promote any existing user to admin from the database:
 
@@ -396,7 +396,7 @@ on a fresh system (Ubuntu 22.04 / 24.04 recommended).
   Problem: Login fails after fresh install
   Solution: Run the seed or create_admin scripts:
     python seed_data.py        # Creates demo data + vinod.sharma@example.com
-    python create_admin.py     # Creates admin@moneymgmt.local
+    python create_admin.py     # Creates admin@moneymgmt.com
 
 
 ================================================================================
@@ -406,7 +406,7 @@ on a fresh system (Ubuntu 22.04 / 24.04 recommended).
   Role        Email                          Password
   ----------  -----------------------------  ---------------
   Demo User   vinod.sharma@example.com       Password@123
-  Admin       admin@moneymgmt.local          Admin@1234
+  Admin       admin@moneymgmt.com          Admin@1234
 
   IMPORTANT: Change these passwords immediately on a production system!
 

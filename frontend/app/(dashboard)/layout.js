@@ -41,8 +41,13 @@ export default function DashboardLayout({ children }) {
     if (isError) router.push("/login");
   }, [isError, router]);
 
+  useEffect(() => {
+    if (me?.is_superadmin) router.push("/admin");
+  }, [me, router]);
+
   if (isLoading) return <div className="p-8 text-neutral-500">Loading...</div>;
   if (!me) return null;
+  if (me.is_superadmin) return null;
 
   return (
     <div className="flex min-h-screen">

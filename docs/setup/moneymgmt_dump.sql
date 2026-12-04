@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict KnQj3Ve73tj5GSF2KpLlW9a2y9sCusV5Tll9nIZ5POd4WFIAEsh0ctUt5YFuWZg
+\restrict bfWtEvtvXPNZi78npFZKUdnrPYDC6Bi43NKHOc2jQN0xXcjX9fTImX4ZOnqwSIY
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -1145,7 +1145,7 @@ d98daac1-b7a6-4700-8735-cedcda4f469e	dbg2@e.com	$2b$12$.HVt1wPEcR8zIjUA91kHnOxgc
 6e2521b1-3dc2-4e69-99d0-dea736f12567	t@t.com	$2b$12$RgQ6hHkVaHCgDUy/PRdVa.jlaSUr7xrfiBnx7sqR5KonukL9l4Qy2	T	Asia/Kolkata	INR	t	2026-12-04 12:47:58.384344+05:30	2026-12-04 12:47:58.384344+05:30	f
 f4c25d31-36b5-4f08-8d6a-f01bae15966b	t2@t.com	$2b$12$s335Yxu9FPUCRx8AN9cp8eeDRy2uVt1zRB1I6ZJS9Etq53DeFhiBy	T	Asia/Kolkata	INR	t	2026-12-04 12:48:28.197665+05:30	2026-12-04 12:48:28.197665+05:30	f
 038af333-e53f-4a73-8a56-19125baaf6bc	vinod.sharma@example.com	$2b$12$HBU/GUtLIYc0Xrrba1CUkugqMd8oJjppChv9rvQH7AR3pvfCrhe0a	Vinod Sharma	Asia/Kolkata	INR	t	2026-12-04 13:31:48.174625+05:30	2026-12-04 13:31:48.174625+05:30	f
-568c19bc-397e-49af-ad03-9b37cbcb2bdc	admin@moneymgmt.local	$2b$12$u7oVDUnkOafeQNoNUyqTHuWUsknpUfdE3s7l64rZvsC8Gya.yQRGu	Super Admin	Asia/Kolkata	INR	t	2026-12-04 13:38:14.066061+05:30	2026-12-04 13:38:14.066061+05:30	t
+568c19bc-397e-49af-ad03-9b37cbcb2bdc	admin@moneymgmt.com	$2b$12$u7oVDUnkOafeQNoNUyqTHuWUsknpUfdE3s7l64rZvsC8Gya.yQRGu	Super Admin	Asia/Kolkata	INR	t	2026-12-04 13:38:14.066061+05:30	2026-12-04 13:38:14.066061+05:30	t
 \.
 
 
@@ -2401,5 +2401,5 @@ ALTER TABLE ONLY public.workspaces
 -- PostgreSQL database dump complete
 --
 
-\unrestrict KnQj3Ve73tj5GSF2KpLlW9a2y9sCusV5Tll9nIZ5POd4WFIAEsh0ctUt5YFuWZg
+\unrestrict bfWtEvtvXPNZi78npFZKUdnrPYDC6Bi43NKHOc2jQN0xXcjX9fTImX4ZOnqwSIY
 

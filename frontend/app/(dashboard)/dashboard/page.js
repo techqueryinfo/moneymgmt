@@ -176,6 +176,7 @@ export default function DashboardPage() {
 
   if (wsLoading || isLoading) return <div className="text-neutral-500">Loading...</div>;
   if (isError) return <div className="text-negative">Failed to load dashboard.</div>;
+  if (!data) return <div className="text-neutral-500">No workspace found. Please create a workspace first.</div>;
 
   const sts = data.safe_to_spend;
 

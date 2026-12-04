@@ -12,7 +12,7 @@ from app.modules.users.models import User
 
 pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-ADMIN_EMAIL    = "admin@moneymgmt.local"
+ADMIN_EMAIL    = "admin@moneymgmt.com"
 ADMIN_PASSWORD = "Admin@1234"
 ADMIN_NAME     = "Super Admin"
 
