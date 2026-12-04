@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import Link from "next/link";
 import DataTable from "@/components/common/DataTable";
 import EmptyState from "@/components/common/EmptyState";
 import PageHeader from "@/components/common/PageHeader";
@@ -40,7 +41,15 @@ export default function FamilyPage() {
   if (isError) return <div className="text-negative">Failed to load family members.</div>;
 
   const columns = [
-    { key: "name", header: "Name" },
+    {
+      key: "name",
+      header: "Name",
+      render: (row) => (
+        <Link href={`/family/${row.id}`} className="font-medium text-neutral-900 hover:underline">
+          {row.name}
+        </Link>
+      ),
+    },
     { key: "relation", header: "Relation" },
     {
       key: "actions",
