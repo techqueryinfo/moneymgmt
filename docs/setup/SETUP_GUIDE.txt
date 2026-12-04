@@ -1,0 +1,437 @@
+================================================================================
+  FAMILY MONEY MANAGER — SETUP & INSTALLATION GUIDE
+================================================================================
+
+This guide explains how to install and run the Family Money Manager application
+on a fresh system (Ubuntu 22.04 / 24.04 recommended).
+
+--------------------------------------------------------------------------------
+  WHAT IS INCLUDED
+--------------------------------------------------------------------------------
+
+  moneymgmt/
+  ├── backend/              FastAPI Python backend
+  ├── frontend/             Next.js frontend
+  ├── storage/              Uploaded documents (local file storage)
+  └── docs/setup/
+        ├── SETUP_GUIDE.txt     This file
+        └── moneymgmt_dump.sql  Full PostgreSQL database dump (schema + seed data)
+
+
+================================================================================
+  PREREQUISITES
+================================================================================
+
+  Component          Version     Install Command
+  -----------------  ----------  -------------------------------------------------
+  Ubuntu             22.04/24.04 —
+  Python             3.12+       sudo apt install python3.12 python3.12-venv
+  Node.js            18+         https://nodejs.org  or  nvm install 20
+  npm                9+          Comes with Node.js
+  PostgreSQL         14+         sudo apt install postgresql postgresql-contrib
+  git                any         sudo apt install git
+
+
+--------------------------------------------------------------------------------
+  QUICK CHECK — verify all tools are available:
+--------------------------------------------------------------------------------
+
+    python3 --version        # Should be 3.12+
+    node --version           # Should be 18+
+    npm --version            # Should be 9+
+    psql --version           # Should be 14+
+
+
+================================================================================
+  STEP 1 — CLONE OR COPY THE CODE
+================================================================================
+
+  Option A: Clone from Git
+  ------------------------
+    git clone <your-repo-url> moneymgmt
+    cd moneymgmt
+
+  Option B: Copy folder
+  ----------------------
+    Copy the entire moneymgmt/ folder to the target machine, e.g.:
+      scp -r moneymgmt/ user@server:/var/www/html/moneymgmt
+
+  For the rest of this guide, we assume the code is at:
+    /var/www/html/moneymgmt/
+
+
+================================================================================
+  STEP 2 — SET UP PostgreSQL
+================================================================================
+
+  2.1 — Start PostgreSQL service
+  --------------------------------
+    sudo systemctl start postgresql
+    sudo systemctl enable postgresql
+
+  2.2 — Create database and user
+  --------------------------------
+    sudo -u postgres psql <<EOF
+    CREATE USER admin WITH PASSWORD 'm2n1shlko';
+    CREATE DATABASE moneymgmt OWNER admin;
+    CREATE DATABASE moneymgmt_test OWNER admin;
+    GRANT ALL PRIVILEGES ON DATABASE moneymgmt TO admin;
+    GRANT ALL PRIVILEGES ON DATABASE moneymgmt_test TO admin;
+    EOF
+
+    NOTE: You may change the password. If you do, update it in Step 4 (.env file).
+
+  2.3 — Restore the database dump
+  ---------------------------------
+    PGPASSWORD=m2n1shlko psql -h localhost -U admin -d moneymgmt \
+      -f /var/www/html/moneymgmt/docs/setup/moneymgmt_dump.sql
+
+    This creates all tables, indexes, and loads the Sharma family demo data.
+    After restore, you can log in immediately with:
+
+      Demo user  : vinod.sharma@example.com  / Password@123
+      Admin user : admin@moneymgmt.local     / Admin@1234
+
+  2.4 — Verify the restore
+  -------------------------
+    PGPASSWORD=m2n1shlko psql -h localhost -U admin -d moneymgmt \
+      -c "\dt" | head -30
+    # Should list 20+ tables (users, workspaces, income_transactions, etc.)
+
+
+================================================================================
+  STEP 3 — BACKEND SETUP (FastAPI)
+================================================================================
+
+  3.1 — Navigate to the backend directory
+  -----------------------------------------
+    cd /var/www/html/moneymgmt/backend
+
+  3.2 — Create a Python virtual environment
+  ------------------------------------------
+    python3 -m venv .venv
+    source .venv/bin/activate
+
+  3.3 — Install Python dependencies
+  -----------------------------------
+    pip install -r requirements.txt
+
+  3.4 — Create the .env file
+  ----------------------------
+    Create the file backend/.env with the following content:
+
+    ------ START OF backend/.env ------
+    DATABASE_URL=postgresql://admin:m2n1shlko@localhost:5432/moneymgmt
+    TEST_DATABASE_URL=postgresql://admin:m2n1shlko@localhost:5432/moneymgmt_test
+    JWT_SECRET=change-this-to-a-long-random-string-in-production
+    JWT_ACCESS_MINUTES=30
+    JWT_REFRESH_DAYS=7
+    CORS_ORIGINS=http://localhost:3000
+    ENVIRONMENT=development
+    ------- END OF backend/.env -------
+
+    IMPORTANT: Change JWT_SECRET to a strong random string in production.
+    Generate one with: python3 -c "import secrets; print(secrets.token_hex(32))"
+
+  3.5 — Run database migrations (skip if you restored the dump)
+  --------------------------------------------------------------
+    If you did NOT restore the dump and want a fresh empty database:
+
+    source .venv/bin/activate
+    alembic upgrade head
+
+    If you DID restore the dump, skip this step — the schema is already applied.
+
+  3.6 — Start the backend server
+  --------------------------------
+    source .venv/bin/activate
+    uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+    The API will be available at:
+      http://localhost:8000
+      http://localhost:8000/docs    (Swagger UI — interactive API docs)
+      http://localhost:8000/health  (Health check)
+
+
+================================================================================
+  STEP 4 — FRONTEND SETUP (Next.js)
+================================================================================
+
+  4.1 — Navigate to the frontend directory
+  ------------------------------------------
+    cd /var/www/html/moneymgmt/frontend
+
+  4.2 — Install Node.js dependencies
+  ------------------------------------
+    npm install
+
+  4.3 — Create the .env.local file
+  ----------------------------------
+    Create the file frontend/.env.local with the following content:
+
+    ------ START OF frontend/.env.local ------
+    NEXT_PUBLIC_API_URL=http://localhost:8000
+    ------- END OF frontend/.env.local -------
+
+    If the backend runs on a different host/port, update the URL accordingly.
+
+  4.4 — Start the frontend (development mode)
+  --------------------------------------------
+    npm run dev
+
+    The frontend will be available at:
+      http://localhost:3000
+
+  4.5 — Build for production (optional)
+  ---------------------------------------
+    npm run build
+    npm start
+
+    For production, use a process manager like PM2:
+      npm install -g pm2
+      pm2 start "npm start" --name moneymgmt-frontend
+      pm2 save
+      pm2 startup
+
+
+================================================================================
+  STEP 5 — VERIFY THE INSTALLATION
+================================================================================
+
+  1. Open http://localhost:3000 in your browser
+  2. Log in with: vinod.sharma@example.com / Password@123
+     You should see the Sharma Family dashboard with 6 months of demo data.
+  3. To access the Admin Panel:
+     Log in with: admin@moneymgmt.local / Admin@1234
+     Click "Admin Panel" in the left sidebar (or go to /admin)
+
+
+================================================================================
+  STEP 6 — CREATING A NEW ADMIN (fresh install without dump)
+================================================================================
+
+  If you started with a fresh database (no dump), create the admin user:
+
+    cd /var/www/html/moneymgmt/backend
+    source .venv/bin/activate
+    python create_admin.py
+
+  This creates: admin@moneymgmt.local / Admin@1234
+
+  To promote any existing user to admin from the database:
+
+    PGPASSWORD=m2n1shlko psql -h localhost -U admin -d moneymgmt \
+      -c "UPDATE users SET is_superadmin=true WHERE email='your@email.com';"
+
+
+================================================================================
+  RUNNING BOTH SERVICES TOGETHER (using two terminals)
+================================================================================
+
+  Terminal 1 — Backend:
+    cd /var/www/html/moneymgmt/backend
+    source .venv/bin/activate
+    uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  Terminal 2 — Frontend:
+    cd /var/www/html/moneymgmt/frontend
+    npm run dev
+
+  Or use the included script.sh if it starts both services.
+
+
+================================================================================
+  PRODUCTION DEPLOYMENT (optional)
+================================================================================
+
+  Using PM2 for both services:
+  ------------------------------
+    # Backend (via uvicorn)
+    pip install gunicorn
+    pm2 start "gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker \
+      --bind 0.0.0.0:8000" --name moneymgmt-backend
+
+    # Frontend
+    cd frontend && npm run build
+    pm2 start "npm start" --name moneymgmt-frontend
+
+    pm2 save
+    pm2 startup
+
+  Using Nginx as reverse proxy (recommended for production):
+  -----------------------------------------------------------
+    Install nginx:
+      sudo apt install nginx
+
+    Create /etc/nginx/sites-available/moneymgmt:
+
+      server {
+          listen 80;
+          server_name your-domain.com;
+
+          location /api/ {
+              proxy_pass http://localhost:8000;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+          }
+
+          location / {
+              proxy_pass http://localhost:3000;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+          }
+      }
+
+    Enable the site:
+      sudo ln -s /etc/nginx/sites-available/moneymgmt /etc/nginx/sites-enabled/
+      sudo nginx -t
+      sudo systemctl reload nginx
+
+    Update frontend/.env.local to use your domain:
+      NEXT_PUBLIC_API_URL=http://your-domain.com
+
+    Update backend/.env:
+      CORS_ORIGINS=http://your-domain.com
+      ENVIRONMENT=production
+
+
+================================================================================
+  DOCUMENT STORAGE
+================================================================================
+
+  Uploaded documents are stored in:
+    /var/www/html/moneymgmt/storage/documents/
+
+  When moving to a new server, copy this folder along with the code:
+    scp -r storage/ user@newserver:/var/www/html/moneymgmt/
+
+  The storage path is configured in:
+    backend/app/modules/documents/service.py
+    (STORAGE_ROOT constant — change if you want a different path)
+
+
+================================================================================
+  RUNNING TESTS
+================================================================================
+
+  Backend tests require the test database to exist (moneymgmt_test).
+  Run from the backend directory:
+
+    cd /var/www/html/moneymgmt/backend
+    source .venv/bin/activate
+    pytest tests/ -v
+
+  Frontend build check:
+    cd /var/www/html/moneymgmt/frontend
+    npm run build
+
+
+================================================================================
+  TAKING A NEW DATABASE DUMP
+================================================================================
+
+  To create a fresh dump at any time:
+
+    PGPASSWORD=m2n1shlko pg_dump -h localhost -U admin -d moneymgmt \
+      --no-owner --no-acl -F p \
+      -f /var/www/html/moneymgmt/docs/setup/moneymgmt_dump.sql
+
+  To restore it on the new machine:
+
+    PGPASSWORD=<password> psql -h localhost -U admin -d moneymgmt \
+      -f moneymgmt_dump.sql
+
+
+================================================================================
+  ENVIRONMENT VARIABLES REFERENCE
+================================================================================
+
+  backend/.env:
+  -------------
+    DATABASE_URL          PostgreSQL connection string
+    TEST_DATABASE_URL     Separate DB for running tests
+    JWT_SECRET            Secret key for signing JWT tokens (keep private!)
+    JWT_ACCESS_MINUTES    Access token lifetime in minutes (default: 30)
+    JWT_REFRESH_DAYS      Refresh token lifetime in days (default: 7)
+    CORS_ORIGINS          Comma-separated list of allowed frontend origins
+    ENVIRONMENT           development | production
+
+  frontend/.env.local:
+  --------------------
+    NEXT_PUBLIC_API_URL   Base URL of the FastAPI backend
+
+
+================================================================================
+  TROUBLESHOOTING
+================================================================================
+
+  Problem: "psycopg2 could not connect to server"
+  Solution: Make sure PostgreSQL is running:
+    sudo systemctl start postgresql
+
+  Problem: "address already in use" on port 8000 or 3000
+  Solution: Kill the existing process:
+    sudo lsof -ti:8000 | xargs kill -9
+    sudo lsof -ti:3000 | xargs kill -9
+
+  Problem: Frontend shows "Failed to fetch" or API errors
+  Solution: Make sure the backend is running and CORS_ORIGINS in backend/.env
+    includes the frontend URL (e.g., http://localhost:3000)
+
+  Problem: "Module not found" in Python
+  Solution: Make sure the venv is activated:
+    source /var/www/html/moneymgmt/backend/.venv/bin/activate
+
+  Problem: "npm: command not found"
+  Solution: Install Node.js via nvm:
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+    source ~/.bashrc
+    nvm install 20
+    nvm use 20
+
+  Problem: Alembic migration error "relation already exists"
+  Solution: If you restored the dump, skip alembic upgrade head.
+    The dump already contains the full schema.
+
+  Problem: Login fails after fresh install
+  Solution: Run the seed or create_admin scripts:
+    python seed_data.py        # Creates demo data + vinod.sharma@example.com
+    python create_admin.py     # Creates admin@moneymgmt.local
+
+
+================================================================================
+  DEFAULT CREDENTIALS SUMMARY
+================================================================================
+
+  Role        Email                          Password
+  ----------  -----------------------------  ---------------
+  Demo User   vinod.sharma@example.com       Password@123
+  Admin       admin@moneymgmt.local          Admin@1234
+
+  IMPORTANT: Change these passwords immediately on a production system!
+
+  Admin panel URL: http://localhost:3000/admin
+
+
+================================================================================
+  TECH STACK VERSIONS
+================================================================================
+
+  Backend:
+    Python        3.12
+    FastAPI       0.115.5
+    SQLAlchemy    2.0.36
+    Alembic       1.14.0
+    Pydantic      2.10.3
+    PostgreSQL    16 (14+ works)
+    uvicorn       0.32.1
+
+  Frontend:
+    Node.js       18+ (20 recommended)
+    Next.js       14.2.18
+    React         18.3.1
+    TanStack Query 5.x
+
+================================================================================
+  END OF SETUP GUIDE
+================================================================================
