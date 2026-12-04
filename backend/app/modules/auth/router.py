@@ -39,6 +39,7 @@ def _user_out(user) -> UserOut:
         full_name=user.full_name,
         timezone=user.timezone,
         currency=user.currency,
+        is_superadmin=getattr(user, "is_superadmin", False),
     )
 
 

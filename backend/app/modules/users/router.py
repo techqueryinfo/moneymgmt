@@ -30,6 +30,7 @@ def _out(user: User) -> UserOut:
         full_name=user.full_name,
         timezone=user.timezone,
         currency=user.currency,
+        is_superadmin=user.is_superadmin,
     )
 
 

@@ -18,3 +18,4 @@ class UserOut(BaseModel):
     full_name: str
     timezone: str
     currency: str
+    is_superadmin: bool = False
