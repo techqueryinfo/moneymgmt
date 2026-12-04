@@ -54,6 +54,7 @@ from app.modules.documents.router import router as documents_router  # noqa: E40
 from app.modules.import_csv.router import router as import_router  # noqa: E402
 from app.modules.insights.router import router as insights_router  # noqa: E402
 from app.modules.notifications.router import router as notifications_router  # noqa: E402
+from app.modules.admin.router import router as admin_router  # noqa: E402
 
 app.include_router(auth_router)
 app.include_router(users_router)
@@ -81,3 +82,4 @@ app.include_router(audit_router)
 app.include_router(documents_router)
 app.include_router(import_router)
 app.include_router(insights_router)
+app.include_router(admin_router)

@@ -68,6 +68,14 @@ export default function DashboardLayout({ children }) {
               </span>
             )
           )}
+          {me?.is_superadmin && (
+            <Link
+              href="/admin"
+              className="mt-2 rounded px-2 py-1 text-purple-700 font-semibold hover:bg-purple-50"
+            >
+              Admin Panel
+            </Link>
+          )}
         </nav>
       </aside>
       <div className="flex flex-1 flex-col">
