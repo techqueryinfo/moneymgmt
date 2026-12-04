@@ -4,6 +4,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useMe, useLogout } from "@/hooks/use-auth";
+import NotificationBell from "@/components/common/NotificationBell";
+import { useEnsureWorkspace } from "@/hooks/use-active-workspace";
 
 const NAV = [
   { label: "Dashboard", path: "/dashboard" },
@@ -30,6 +32,7 @@ export default function DashboardLayout({ children }) {
   const pathname = usePathname();
   const { data: me, isError, isLoading } = useMe();
   const logout = useLogout();
+  const { workspaceId } = useEnsureWorkspace();
 
   useEffect(() => {
     if (isError) router.push("/login");
@@ -67,9 +70,12 @@ export default function DashboardLayout({ children }) {
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-between border-b bg-white p-4">
           <span className="text-sm text-neutral-600">{me.full_name}</span>
-          <button onClick={() => logout.mutate()} className="text-sm text-neutral-600">
-            Sign out
-          </button>
+          <div className="flex items-center gap-3">
+            {workspaceId && <NotificationBell workspaceId={workspaceId} />}
+            <button onClick={() => logout.mutate()} className="text-sm text-neutral-600">
+              Sign out
+            </button>
+          </div>
         </header>
         <main className="flex-1 p-6">{children}</main>
       </div>
