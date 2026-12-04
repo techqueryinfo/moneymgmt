@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import ExportButton from "@/components/common/ExportButton";
 import Money from "@/components/common/Money";
 import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -38,9 +39,12 @@ export default function InvestmentsPage() {
       <PageHeader
         title="Investments"
         action={
-          <button onClick={() => setShowForm((v) => !v)} className="rounded bg-primary px-3 py-1.5 text-sm text-white">
-            {showForm ? "Cancel" : "Add Investment"}
-          </button>
+          <div className="flex gap-2">
+            <ExportButton url={`/api/v1/workspaces/${workspaceId}/export/investments`} filename="investments.csv" />
+            <button onClick={() => setShowForm((v) => !v)} className="rounded bg-primary px-3 py-1.5 text-sm text-white">
+              {showForm ? "Cancel" : "Add Investment"}
+            </button>
+          </div>
         }
       />
 

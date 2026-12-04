@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import DataTable from "@/components/common/DataTable";
+import ExportButton from "@/components/common/ExportButton";
 import Money from "@/components/common/Money";
 import MonthSelector from "@/components/common/MonthSelector";
 import PageHeader from "@/components/common/PageHeader";
@@ -104,6 +105,7 @@ function TrendTab({ workspaceId }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex gap-2 items-center justify-end">
+        <ExportButton url={`/api/v1/workspaces/${workspaceId}/export/income-trend?months=${months}`} filename="income-expense-trend.csv" />
         <span className="text-sm text-neutral-500">Last</span>
         {[3, 6, 12].map((n) => (
           <button
@@ -247,6 +249,9 @@ function InvestmentsTab({ workspaceId }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex justify-end">
+        <ExportButton url={`/api/v1/workspaces/${workspaceId}/export/investment-portfolio`} filename="investment-portfolio.csv" />
+      </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <SummaryCard title="Total invested" value={data.total_invested} />
         <SummaryCard title="Current value" value={data.total_current_value} />
