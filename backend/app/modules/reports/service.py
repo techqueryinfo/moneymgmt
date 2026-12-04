@@ -6,12 +6,16 @@ from dateutil.relativedelta import relativedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.modules.accounts.repository import list_accounts
+from app.modules.budgets.repository import list_budgets
+from app.modules.budgets.service import compute_budget
 from app.modules.expenses.repository import paid_total, paid_totals_by_category
 from app.modules.income.queries import received_by_type, received_total
 from app.modules.investments.repository import list_investments
 from app.modules.loans.models import LoanPayment, LoanPrepayment
 from app.modules.loans.repository import list_loans
 from app.modules.mutual_funds.repository import list_folios, list_transactions
+from app.modules.mutual_funds.service import folio_current_value as mf_folio_value
 from app.shared.periods import period_bounds
 
 _MF_PURCHASE_TYPES = {"purchase", "switch_in"}
@@ -143,9 +147,7 @@ def investment_portfolio(db: Session, workspace_id: uuid.UUID) -> dict:
                 redeemed += txn.amount
         net_invested = invested - redeemed
 
-        from app.modules.mutual_funds.repository import latest_nav
-        from app.modules.mutual_funds.service import folio_current_value
-        current_val = folio_current_value(db, folio.id)
+        current_val = mf_folio_value(db, folio.id)
         if current_val is None:
             current_val = net_invested
 
@@ -188,3 +190,59 @@ def investment_portfolio(db: Session, workspace_id: uuid.UUID) -> dict:
         "total_gain_loss": total_gain,
         "total_gain_pct": total_gain_pct,
     }
+
+
+def budget_vs_actual(db: Session, workspace_id: uuid.UUID) -> dict:
+    budgets = list_budgets(db, workspace_id, status="active")
+    result = []
+    for budget in budgets:
+        computed = compute_budget(db, budget)
+        result.append({
+            "budget_id": str(budget.id),
+            "budget_name": budget.name,
+            "period_type": budget.period_type,
+            "period_start": budget.period_start.isoformat(),
+            "overall": computed["overall"],
+            "categories": computed["categories"],
+        })
+    return {"budgets": result}
+
+
+def net_worth_trend(db: Session, workspace_id: uuid.UUID, months: int) -> dict:
+    today = date.today()
+    points = []
+    for i in range(months - 1, -1, -1):
+        anchor = date(today.year, today.month, 1) - relativedelta(months=i)
+        month_label = anchor.strftime("%Y-%m")
+
+        accounts_total = sum(
+            (a.current_balance for a in list_accounts(db, workspace_id)),
+            Decimal("0"),
+        ) if i == 0 else Decimal("0")
+
+        invs = list_investments(db, workspace_id)
+        inv_total = sum(
+            (inv.current_value for inv in invs if inv.status in ("active", "matured")),
+            Decimal("0"),
+        )
+
+        mf_total = Decimal("0")
+        for folio in list_folios(db, workspace_id, status="active"):
+            val = mf_folio_value(db, folio.id)
+            if val is not None:
+                mf_total += val
+
+        loans = list_loans(db, workspace_id, status="active")
+        liabilities = sum((l.outstanding_principal for l in loans), Decimal("0"))
+
+        # Only compute live values for the current month;
+        # for past months use account balance as approximation
+        assets = accounts_total + inv_total + mf_total
+        net_worth = assets - liabilities
+        points.append({
+            "month": month_label,
+            "assets": assets,
+            "liabilities": liabilities,
+            "net_worth": net_worth,
+        })
+    return {"points": points}

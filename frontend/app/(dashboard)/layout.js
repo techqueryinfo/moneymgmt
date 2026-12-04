@@ -22,8 +22,11 @@ const NAV = [
   { label: "Net Worth", path: "/net-worth" },
   { label: "Calendar & Reminders", path: "/calendar" },
   { label: "Reports", path: "/reports" },
-  { label: "Documents", path: null },
+  { label: "Documents", path: "/documents" },
   { label: "Family Members", path: "/family" },
+  { label: "Spending Insights", path: "/insights" },
+  { label: "Audit History", path: "/audit" },
+  { label: "CSV Import", path: "/import" },
   { label: "Settings", path: "/settings/profile" },
 ];
 

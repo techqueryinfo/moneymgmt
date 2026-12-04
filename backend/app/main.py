@@ -49,6 +49,10 @@ from app.modules.savings_goals.router import router as savings_goals_router  # n
 from app.modules.net_worth.router import router as net_worth_router  # noqa: E402
 from app.modules.calendar.router import router as calendar_router  # noqa: E402
 from app.modules.export.router import router as export_router  # noqa: E402
+from app.modules.audit.router import router as audit_router  # noqa: E402
+from app.modules.documents.router import router as documents_router  # noqa: E402
+from app.modules.import_csv.router import router as import_router  # noqa: E402
+from app.modules.insights.router import router as insights_router  # noqa: E402
 from app.modules.notifications.router import router as notifications_router  # noqa: E402
 
 app.include_router(auth_router)
@@ -73,3 +77,7 @@ app.include_router(net_worth_router)
 app.include_router(calendar_router)
 app.include_router(export_router)
 app.include_router(notifications_router)
+app.include_router(audit_router)
+app.include_router(documents_router)
+app.include_router(import_router)
+app.include_router(insights_router)
