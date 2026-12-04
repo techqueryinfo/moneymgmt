@@ -34,3 +34,28 @@ export function useLogout() {
     onSuccess: () => qc.clear(),
   });
 }
+
+export function useUpdateProfile() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) =>
+      apiFetch("/api/v1/users/me", { method: "PATCH", body: JSON.stringify(body) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (body) =>
+      apiFetch("/api/v1/users/me/change-password", { method: "POST", body: JSON.stringify(body) }),
+  });
+}
+
+export function useUpdateWorkspace(workspaceId) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) =>
+      apiFetch(`/api/v1/workspaces/${workspaceId}`, { method: "PATCH", body: JSON.stringify(body) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["workspaces"] }),
+  });
+}

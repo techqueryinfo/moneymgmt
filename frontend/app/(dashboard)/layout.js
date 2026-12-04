@@ -22,7 +22,7 @@ const NAV = [
   { label: "Reports", path: "/reports" },
   { label: "Documents", path: null },
   { label: "Family Members", path: "/family" },
-  { label: "Settings", path: "/settings/categories" },
+  { label: "Settings", path: "/settings/profile" },
 ];
 
 export default function DashboardLayout({ children }) {
