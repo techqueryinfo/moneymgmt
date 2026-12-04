@@ -13,7 +13,9 @@ from app.modules.family.schemas import (
     FamilyMemberCreateIn,
     FamilyMemberOut,
     FamilyMemberUpdateIn,
+    MemberSummaryOut,
 )
+from app.modules.family.summary import member_summary
 from app.modules.users.models import User
 
 router = APIRouter(
@@ -57,6 +59,20 @@ def create(
     db.commit()
     db.refresh(m)
     return _out(m)
+
+
+@router.get("/{member_id}/summary", response_model=MemberSummaryOut)
+def summary(
+    workspace_id: uuid.UUID,
+    member_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    require_workspace_access(workspace_id, user, db)
+    m = get_member(db, workspace_id, member_id)
+    if m is None:
+        raise api_error(404, "not_found", "Family member not found")
+    return member_summary(db, workspace_id, member_id)
 
 
 @router.get("/{member_id}", response_model=FamilyMemberOut)

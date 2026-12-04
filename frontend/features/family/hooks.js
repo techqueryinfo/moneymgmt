@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { archiveMember, createMember, fetchMembers } from "@/features/family/api";
+import { archiveMember, createMember, fetchMemberSummary, fetchMembers } from "@/features/family/api";
 
 export function useFamilyMembers(ws) {
   return useQuery({
@@ -16,6 +16,14 @@ export function useCreateMember(ws) {
   return useMutation({
     mutationFn: (body) => createMember(ws, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["family", ws] }),
+  });
+}
+
+export function useMemberSummary(ws, memberId) {
+  return useQuery({
+    queryKey: ["family-summary", ws, memberId],
+    queryFn: () => fetchMemberSummary(ws, memberId),
+    enabled: !!ws && !!memberId,
   });
 }
 
