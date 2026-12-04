@@ -2,10 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+  fetchBudgetVsActual,
   fetchCashFlow,
   fetchIncomeTrend,
   fetchInvestmentPortfolio,
   fetchLoanSummary,
+  fetchNetWorthTrend,
 } from "@/features/reports/api";
 
 export function useCashFlow(ws, anchor) {
@@ -36,6 +38,22 @@ export function useInvestmentPortfolio(ws) {
   return useQuery({
     queryKey: ["investment-portfolio", ws],
     queryFn: () => fetchInvestmentPortfolio(ws),
+    enabled: !!ws,
+  });
+}
+
+export function useBudgetVsActual(ws) {
+  return useQuery({
+    queryKey: ["budget-vs-actual", ws],
+    queryFn: () => fetchBudgetVsActual(ws),
+    enabled: !!ws,
+  });
+}
+
+export function useNetWorthTrend(ws, months = 6) {
+  return useQuery({
+    queryKey: ["net-worth-trend", ws, months],
+    queryFn: () => fetchNetWorthTrend(ws, months),
     enabled: !!ws,
   });
 }

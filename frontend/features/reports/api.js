@@ -11,3 +11,9 @@ export const fetchLoanSummary = (ws) =>
 
 export const fetchInvestmentPortfolio = (ws) =>
   apiFetch(`/api/v1/workspaces/${ws}/reports/investment-portfolio`);
+
+export const fetchBudgetVsActual = (ws) =>
+  apiFetch(`/api/v1/workspaces/${ws}/reports/budget-vs-actual`);
+
+export const fetchNetWorthTrend = (ws, months = 6) =>
+  apiFetch(`/api/v1/workspaces/${ws}/reports/net-worth-trend?months=${months}`);

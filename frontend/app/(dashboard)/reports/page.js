@@ -8,10 +8,12 @@ import MonthSelector from "@/components/common/MonthSelector";
 import PageHeader from "@/components/common/PageHeader";
 import SummaryCard from "@/components/common/SummaryCard";
 import {
+  useBudgetVsActual,
   useCashFlow,
   useIncomeTrend,
   useInvestmentPortfolio,
   useLoanSummary,
+  useNetWorthTrend,
 } from "@/features/reports/hooks";
 import { useCategories } from "@/features/categories/hooks";
 import { useEnsureWorkspace } from "@/hooks/use-active-workspace";
@@ -26,6 +28,8 @@ const TABS = [
   { id: "trend", label: "Income vs Expenses" },
   { id: "loans", label: "Loan Progress" },
   { id: "investments", label: "Investment Portfolio" },
+  { id: "budget", label: "Budget vs Actual" },
+  { id: "net-worth", label: "Net Worth Trend" },
 ];
 
 function TabBar({ active, onChange }) {
@@ -302,6 +306,128 @@ function InvestmentsTab({ workspaceId }) {
   );
 }
 
+function BudgetVsActualTab({ workspaceId }) {
+  const { data, isLoading, isError } = useBudgetVsActual(workspaceId);
+  if (isLoading) return <div className="text-neutral-500">Loading...</div>;
+  if (isError) return <div className="text-red-500">Failed to load budget data.</div>;
+  const budgets = data?.budgets || [];
+  if (budgets.length === 0) return <p className="text-sm text-neutral-500">No active budgets this period.</p>;
+  return (
+    <div className="flex flex-col gap-6">
+      {budgets.map((budget) => {
+        const overall = budget.overall;
+        const pct = overall?.percent_used || 0;
+        return (
+          <div key={budget.budget_id} className="rounded border bg-white p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className="font-semibold text-neutral-900">{budget.budget_name}</p>
+                <p className="text-xs text-neutral-500 capitalize">{budget.period_type} · {budget.period_start}</p>
+              </div>
+              {overall?.limit && (
+                <span className={`rounded px-2 py-0.5 text-xs font-medium ${
+                  overall.status === "over" ? "bg-red-100 text-red-700" :
+                  overall.status === "near" ? "bg-yellow-100 text-yellow-700" :
+                  "bg-green-100 text-green-700"
+                }`}>{overall.status}</span>
+              )}
+            </div>
+            {overall?.limit && (
+              <div className="mb-4">
+                <div className="flex justify-between text-xs text-neutral-500 mb-1">
+                  <span>{pct.toFixed(1)}% used</span>
+                  <span><Money value={overall.actual} /> of <Money value={overall.limit} /></span>
+                </div>
+                <div className="h-2 w-full rounded bg-neutral-100 overflow-hidden">
+                  <div className={`h-full rounded transition-all ${pct >= 100 ? "bg-red-500" : pct >= 90 ? "bg-yellow-500" : "bg-green-500"}`}
+                    style={{ width: `${Math.min(pct, 100)}%` }} />
+                </div>
+              </div>
+            )}
+            {budget.categories.length > 0 && (
+              <div className="overflow-auto">
+                <table className="min-w-full text-sm">
+                  <thead><tr className="border-b bg-neutral-50">
+                    <th className="px-3 py-1.5 text-left text-xs font-medium text-neutral-500">Category</th>
+                    <th className="px-3 py-1.5 text-right text-xs font-medium text-neutral-500">Budget</th>
+                    <th className="px-3 py-1.5 text-right text-xs font-medium text-neutral-500">Actual</th>
+                    <th className="px-3 py-1.5 text-right text-xs font-medium text-neutral-500">Remaining</th>
+                  </tr></thead>
+                  <tbody className="divide-y">
+                    {budget.categories.map((cat) => (
+                      <tr key={cat.category_id} className="hover:bg-neutral-50">
+                        <td className="px-3 py-1.5 text-xs text-neutral-500">{cat.category_id?.slice(0, 8)}…</td>
+                        <td className="px-3 py-1.5 text-right"><Money value={cat.limit} /></td>
+                        <td className={`px-3 py-1.5 text-right font-medium ${parseFloat(cat.actual) > parseFloat(cat.limit || 0) ? "text-red-600" : "text-neutral-700"}`}>
+                          <Money value={cat.actual} />
+                        </td>
+                        <td className="px-3 py-1.5 text-right text-neutral-500"><Money value={cat.remaining} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function NetWorthTrendTab({ workspaceId }) {
+  const [months, setMonths] = useState(6);
+  const { data, isLoading, isError } = useNetWorthTrend(workspaceId, months);
+  if (isLoading) return <div className="text-neutral-500">Loading...</div>;
+  if (isError) return <div className="text-red-500">Failed to load net worth trend.</div>;
+  const points = data?.points || [];
+  const maxNw = Math.max(...points.map((p) => Math.abs(parseFloat(p.net_worth))), 1);
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex gap-2 items-center justify-end">
+        <span className="text-sm text-neutral-500">Last</span>
+        {[3, 6, 12].map((n) => (
+          <button key={n} onClick={() => setMonths(n)}
+            className={`rounded px-2 py-1 text-sm transition-colors ${months === n ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"}`}>
+            {n}m
+          </button>
+        ))}
+      </div>
+      <div className="rounded border bg-white overflow-auto">
+        <table className="min-w-full text-sm">
+          <thead><tr className="border-b bg-neutral-50">
+            <th className="px-4 py-2 text-left font-medium text-neutral-600">Month</th>
+            <th className="px-4 py-2 text-right font-medium text-green-700">Assets</th>
+            <th className="px-4 py-2 text-right font-medium text-red-600">Liabilities</th>
+            <th className="px-4 py-2 text-right font-medium text-neutral-700">Net Worth</th>
+            <th className="px-4 py-2 text-left font-medium text-neutral-500">Bar</th>
+          </tr></thead>
+          <tbody className="divide-y">
+            {points.map((p) => {
+              const nw = parseFloat(p.net_worth);
+              const pct = Math.abs(nw) / maxNw * 100;
+              return (
+                <tr key={p.month} className="hover:bg-neutral-50">
+                  <td className="px-4 py-2 font-medium">{p.month}</td>
+                  <td className="px-4 py-2 text-right text-green-700"><Money value={p.assets} /></td>
+                  <td className="px-4 py-2 text-right text-red-600"><Money value={p.liabilities} /></td>
+                  <td className={`px-4 py-2 text-right font-bold ${nw >= 0 ? "text-green-700" : "text-red-600"}`}>
+                    <Money value={p.net_worth} />
+                  </td>
+                  <td className="px-4 py-2 w-32">
+                    <div className={`h-3 rounded ${nw >= 0 ? "bg-green-300" : "bg-red-300"}`}
+                      style={{ width: `${pct}%` }} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export default function ReportsPage() {
   const { workspaceId, isLoading: wsLoading } = useEnsureWorkspace();
   const [tab, setTab] = useState("cash-flow");
@@ -316,6 +442,8 @@ export default function ReportsPage() {
       {tab === "trend" && <TrendTab workspaceId={workspaceId} />}
       {tab === "loans" && <LoansTab workspaceId={workspaceId} />}
       {tab === "investments" && <InvestmentsTab workspaceId={workspaceId} />}
+      {tab === "budget" && <BudgetVsActualTab workspaceId={workspaceId} />}
+      {tab === "net-worth" && <NetWorthTrendTab workspaceId={workspaceId} />}
     </div>
   );
 }
